@@ -11,7 +11,8 @@ Es la versión web del sampler que José Luis Miralles Bono hizo en Ableton Live
 Abre `index.html` con doble clic (no necesita servidor ni conexión). Funciona igual subido a Aules o a una web.
 
 - **Vistas:** *Pantalla* (solo la imagen, para tocar con un teclado MIDI o proyectar), *Síl·labes* (imagen y 28 teclas con nombre) y *Piano* (imagen y teclado de piano).
-- **Tocar:** con el dedo o el ratón (cuanto más arriba en la tecla, más fuerte; arrastrando se hace un glissando), con el teclado del ordenador (1–7, Q–U, A–J y Z–M, en mf) o con un teclado MIDI (botón «Teclat MIDI»; Chrome y Edge, no Safari).
+- **Tocar:** con el dedo o el ratón (cuanto más arriba en la tecla, más fuerte; arrastrando se hace un glissando), con el teclado del ordenador (1–7, Q–U, A–J y Z–M, en mf) o con un teclado MIDI (botón «Teclat MIDI»; Chrome y Edge; en iPad, con la app MIDIWeb Browser). En teclados de 25 teclas como el Akai MPK Mini (do3–do5), las tres sílabas que quedan fuera (xic, tugu y ta) están en los pads 1, 2 y 3 (canal 10, notas 36–38 o 44–46). Una nota sin sílaba se avisa en pantalla.
+- **Reverb:** imita la del set de Ableton (cola de 2,5 s, envío a −10 dB) y la pista va a +6 dB, como allí; el botón «Reverb» la quita y la pone.
 - **Escoltar l'obra:** toca las 968 notas del clip MIDI de 2020 con el sampler; la barra permite saltar a cualquier punto. Barra espaciadora: empezar y parar.
 - **Idiomas:** valenciano, castellano e inglés. Enlace directo: `index.html?vista=pantalla&lang=es`.
 

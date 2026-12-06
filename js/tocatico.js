@@ -19,7 +19,9 @@
   const ETIQ = (c) => c.replace('Digit', '').replace('Key', '');
 
   // ---------- Estat ----------
-  let ctx = null, eixida = null;
+  const VOLUM_PISTA = 2.0;     // +6 dB
+  const ENVIAMENT_REVERB = 0.316; // −10 dB
+  let ctx = null, eixida = null, enviament = null, reverbActiva = true;
   const buffers = {};          // mostra -> {buf, inici}
   const veus = [];             // {nota, src, gain, fi}
   const teclaDe = {};          // nota -> objecte tecla
@@ -38,10 +40,49 @@
     const limitador = ctx.createDynamicsCompressor();
     limitador.threshold.value = -3; limitador.knee.value = 0;
     limitador.ratio.value = 20; limitador.attack.value = 0.002; limitador.release.value = 0.1;
+    limitador.connect(ctx.destination);
+    // Pista: +6 dB, com en el set d'Ableton (el limitador evita la saturació)
     eixida = ctx.createGain();
-    eixida.gain.value = 0.9;
-    eixida.connect(limitador).connect(ctx.destination);
+    eixida.gain.value = VOLUM_PISTA;
+    eixida.connect(limitador);
+    // Retorn de reverb, com el «A-Reverb» d'Ableton: enviament a −10 dB
+    enviament = ctx.createGain();
+    enviament.gain.value = reverbActiva ? ENVIAMENT_REVERB : 0;
+    const predelay = ctx.createDelay(0.1);
+    predelay.delayTime.value = 0.0025;
+    const reverb = ctx.createConvolver();
+    reverb.buffer = respostaReverb(ctx, 2.5);
+    const aguts = ctx.createBiquadFilter();   // «Hi Shelf» a 4,5 kHz, −3 dB
+    aguts.type = 'highshelf'; aguts.frequency.value = 4500; aguts.gain.value = -3;
+    eixida.connect(enviament).connect(predelay).connect(reverb).connect(aguts).connect(limitador);
     return ctx;
+  }
+
+  // Resposta d'impuls sintètica: soroll estèreo amb caiguda exponencial (RT60 = decay)
+  // i aguts que s'apaguen més de pressa, per a imitar la reverb d'Ableton (sala gran, 2,5 s).
+  function respostaReverb(c, decay) {
+    const sr = c.sampleRate, n = Math.floor(sr * (decay + 0.3));
+    const buf = c.createBuffer(2, n, sr);
+    for (let ch = 0; ch < 2; ch++) {
+      const d = buf.getChannelData(ch);
+      let lp = 0;
+      for (let i = 0; i < n; i++) {
+        const t = i / sr;
+        const amp = Math.pow(10, -3 * t / decay);          // −60 dB en «decay» segons
+        const fosc = Math.min(0.97, 0.25 + t * 0.35);       // filtre passa-baix que es tanca
+        lp = lp * fosc + (Math.random() * 2 - 1) * (1 - fosc);
+        const entrada = t < 0.01 ? t / 0.01 : 1;            // atac suau de 10 ms
+        d[i] = lp * amp * entrada;
+      }
+    }
+    return buf;
+  }
+
+  function posarReverb(on) {
+    reverbActiva = on;
+    $('reverb').setAttribute('aria-pressed', on);
+    desar('reverb', on ? '1' : '0');
+    if (enviament) enviament.gain.setTargetAtTime(on ? ENVIAMENT_REVERB : 0, ctx.currentTime, 0.05);
   }
 
   function base64ABytes(b64) {
@@ -330,7 +371,12 @@
     const t = TEXTOS[lang];
     $('midi-text').textContent = estat === 'on' ? t.midi_on.replace('{n}', nom) : t.midi;
     $('midi').classList.toggle('connectat', estat === 'on');
-    if (estat && estat !== 'on') $('midi').title = t[estat];
+    if (estat && estat !== 'on') {
+      // Avís visible (en iPad/iPhone no hi ha MIDI al navegador)
+      $('midi').title = t[estat];
+      $('ajuda').textContent = t[estat];
+      $('ajuda').classList.add('avis');
+    }
   }
   async function activarMidi() {
     if (!navigator.requestMIDIAccess) return pintarMidi('midi_no');
@@ -347,9 +393,20 @@
     acces.onstatechange = connectar;
     connectar();
   }
+  // Pads dels teclats xicotets (com l'Akai MPK Mini, de 25 tecles: do3–do5):
+  // envien pel canal 10 les notes 36–43 (banc A) o 44–51 (banc B).
+  // Els pads 1, 2 i 3 toquen les síl·labes que queden fora: xic, tugu i ta.
+  const PADS = [48, 59, 96];
   function missatgeMidi(m) {
-    const [st, n, v] = m.data;
-    if ((st & 0xf0) === 0x90 && v > 0) tocarAra(n, v);
+    const [st, n0, v] = m.data;
+    if ((st & 0xf0) !== 0x90 || v === 0) return;
+    const canal = (st & 0x0f) + 1;
+    let n = n0;
+    if (canal === 10 && n0 >= 36 && n0 <= 51) n = PADS[(n0 - 36) % 8];
+    if (n !== undefined && zonesPer(n, v).length) return tocarAra(n, v);
+    // Nota sense síl·laba: s'avisa, per a saber què envia el teclat
+    const t = TEXTOS[lang];
+    $('ajuda').textContent = t.midi_fora.replace('{n}', n0).replace('{c}', canal);
   }
   $('midi').addEventListener('click', activarMidi);
 
@@ -398,6 +455,9 @@
   // Paràmetres d'URL: ?vista=pantalla|sillabes|piano&lang=va|es|en
   const qs = new URLSearchParams(location.search);
   let llest = false;
+  reverbActiva = llegir('reverb') !== '0';
+  $('reverb').setAttribute('aria-pressed', reverbActiva);
+  $('reverb').addEventListener('click', () => posarReverb(!reverbActiva));
   posarIdioma(qs.get('lang') || llegir('lang') || 'va');
   posarVista(qs.get('vista') || llegir('vista') || 'sillabes');
   pintarProgres(0);
@@ -416,5 +476,5 @@
   });
 
   // Per a proves des de la consola
-  window.tocatico = { tocar: tocarAra, iniciarObra, pararObra, buffers, veus, get ctx() { return ctx; } };
+  window.tocatico = { tocar: tocarAra, midi: missatgeMidi, iniciarObra, pararObra, buffers, veus, get ctx() { return ctx; } };
 })();
