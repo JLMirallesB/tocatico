@@ -11,9 +11,9 @@ Es la versión web del sampler que José Luis Miralles Bono hizo en Ableton Live
 Abre `index.html` con doble clic (no necesita servidor ni conexión). Funciona igual subido a Aules o a una web.
 
 - **Vistas:** *Pantalla* (solo la imagen, para tocar con un teclado MIDI o proyectar), *Síl·labes* (imagen y 28 teclas con nombre) y *Piano* (imagen y teclado de piano).
-- **Tocar:** con el dedo o el ratón (cuanto más arriba en la tecla, más fuerte; arrastrando se hace un glissando), con el teclado del ordenador (1–7, Q–U, A–J y Z–M, en mf) o con un teclado MIDI (botón «Teclat MIDI»; Chrome y Edge; en iPad, con la app MIDIWeb Browser). En teclados de 25 teclas como el Akai MPK Mini (do3–do5), las tres sílabas que quedan fuera (xic, tugu y ta) están en los pads 1, 2 y 3 (canal 10, notas 36–38 o 44–46). Una nota sin sílaba se avisa en pantalla.
+- **Tocar:** con el dedo o el ratón (cuanto más arriba en la tecla, más fuerte; arrastrando se hace un glissando), con el teclado del ordenador (1–7, Q–U, A–J y Z–M, en mf) o con un teclado MIDI (botón «Teclat MIDI»; Chrome y Edge; en iPad, con la app MIDIWeb Browser). En teclados de 25 teclas como el Akai MPK Mini (do3–do5), las tres sílabas que quedan fuera (xic, tugu y ta) están en los pads 1, 2 y 3: notas 48, 49 y 50 (así los tiene configurados el MPK Mini de José Luis) o, por el canal 10, 36–38 o 44–46. Por eso las notas 49 y 50 ya no transportan «xic», como hacían en Ableton. Con otro controlador, el botón «Assigna MIDI» (aparece al conectar uno) deja elegir qué tecla o pad toca cada sílaba: se toca la sílaba en pantalla y luego la tecla o el pad. Se guarda en ese navegador, para cada controlador por su nombre; «Esborra» vuelve a lo de fábrica. Debajo de la barra se ve qué nota y canal envía cada tecla o pad. Una nota sin sílaba se avisa en pantalla.
 - **Reverb:** imita la del set de Ableton (cola de 2,5 s, envío a −10 dB) y la pista va a +6 dB, como allí; el botón «Reverb» la quita y la pone.
-- **Escoltar l'obra:** toca las 968 notas del clip MIDI de 2020 con el sampler; la barra permite saltar a cualquier punto. Barra espaciadora: empezar y parar.
+- **Escoltar l'obra:** toca con el sampler las 927 notas de la obra (del clip MIDI de 2020; dura 4:06); la barra permite saltar a cualquier punto. Barra espaciadora: empezar y parar.
 - **Idiomas:** valenciano, castellano e inglés. Enlace directo: `index.html?vista=pantalla&lang=es`.
 
 ## Cómo funciona
@@ -26,7 +26,7 @@ Abre `index.html` con doble clic (no necesita servidor ni conexión). Funciona i
 - `originals/` — copia (06/12/2026) de los originales de `~/Documents/_SETS/TOCATIO/`: el proyecto de Ableton (`tocatico sampler.als`), las 68 muestras AIFF (`mostres/`, de `S000_aiff_24bits/`) y las imágenes (`imatges/`, de `tocatimages/`).
 - `eines/construir.py` — regenera `dades/` e `imatges/` desde `originals/`: `~/.venvs/musica/bin/python -I eines/construir.py` (necesita ffmpeg y Pillow).
 
-Datos del proyecto de Ableton: 68 zonas, una desactivada (`S022_tac_11_mf`); 28 teclas (MIDI 48 y 59–84 y 96; las 47, 49, 50 y 95, 97, 98 transportan «xic» y «ta», solo desde MIDI); tempo 120; el clip dura 5:01. Qué imagen va con cada tecla sale del piano web de 2020; dos teclas cambian de imagen con la dinámica: «tac» (pp) / «tan» y «ta» (pp) / «tac».
+Datos del proyecto de Ableton: 68 zonas, una desactivada (`S022_tac_11_mf`); 28 teclas (MIDI 48 y 59–84 y 96; las 47, 49, 50 y 95, 97, 98 transportan «xic» y «ta», solo desde MIDI); tempo 120; el clip dura 5:01 y tiene 968 notas, pero los primeros 46 s son una prueba de todas las teclas (para despertar los LED de TouchDesigner): `construir.py` la quita y la obra empieza en la primera frase de la partitura (to-ca-ti-co-to-ca). Qué imagen va con cada tecla sale del piano web de 2020; dos teclas cambian de imagen con la dinámica: «tac» (pp) / «tan» y «ta» (pp) / «tac».
 
 ## Licencia
 

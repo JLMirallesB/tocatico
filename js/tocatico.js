@@ -332,6 +332,7 @@
     e.preventDefault();
     try { teclat.releasePointerCapture(e.pointerId); } catch (_) { /* res */ }
     dits.set(e.pointerId, b.dataset.nota);
+    if (aprenent) triarSillaba(+b.dataset.nota);
     tocarAra(+b.dataset.nota, velDe(e, b));
   });
   window.addEventListener('pointermove', (e) => {
@@ -371,6 +372,8 @@
     const t = TEXTOS[lang];
     $('midi-text').textContent = estat === 'on' ? t.midi_on.replace('{n}', nom) : t.midi;
     $('midi').classList.toggle('connectat', estat === 'on');
+    $('assigna').hidden = estat !== 'on';
+    if (estat !== 'on' && aprenent) acabarAprenentatge();
     if (estat && estat !== 'on') {
       // Avís visible (en iPad/iPhone no hi ha MIDI al navegador)
       $('midi').title = t[estat];
@@ -393,22 +396,93 @@
     acces.onstatechange = connectar;
     connectar();
   }
-  // Pads dels teclats xicotets (com l'Akai MPK Mini, de 25 tecles: do3–do5):
-  // envien pel canal 10 les notes 36–43 (banc A) o 44–51 (banc B).
-  // Els pads 1, 2 i 3 toquen les síl·labes que queden fora: xic, tugu i ta.
+  // Pads dels teclats xicotets (com l'Akai MPK Mini, de 25 tecles: do3–do5).
+  // Els pads 1, 2 i 3 toquen les síl·labes que queden fora del teclat: xic, tugu i ta.
+  // Segons la configuració, els pads envien 48, 49 i 50 (el MPK de José Luis)
+  // o, pel canal 10, 36–43 (banc A) o 44–51 (banc B).
   const PADS = [48, 59, 96];
+  const PADS_48 = { 49: 59, 50: 96 };  // 48 ja és «xic»; 49 i 50 deixen de transportar «xic»
   function missatgeMidi(m) {
     const [st, n0, v] = m.data;
-    if ((st & 0xf0) !== 0x90 || v === 0) return;
-    const canal = (st & 0x0f) + 1;
+    const canal = (st & 0x0f) + 1, tipus = st & 0xf0;
+    // Què arriba pel MIDI (ajuda a saber què envia cada tecla o pad)
+    const nomTipus = { 0x90: 'note on', 0x80: 'note off', 0xb0: 'CC', 0xc0: 'program', 0xe0: 'pitch bend', 0xa0: 'aftertouch', 0xd0: 'aftertouch' }[tipus];
+    if (nomTipus && !(tipus === 0x80 || (tipus === 0x90 && v === 0))) {
+      $('ajuda').classList.remove('avis');
+      $('ajuda').textContent = `MIDI · ${nomTipus} · canal ${canal} · ${n0}` + (v !== undefined ? ` · ${v}` : '');
+    }
+    if (tipus !== 0x90 || v === 0) return;
+    const nom = (m.target && m.target.name) || 'MIDI';
+    if (aprenent && triada !== null) return assignar(nom, canal, n0, v);
+    const propia = mapaDe(nom)[canal + ':' + n0];
     let n = n0;
-    if (canal === 10 && n0 >= 36 && n0 <= 51) n = PADS[(n0 - 36) % 8];
-    if (n !== undefined && zonesPer(n, v).length) return tocarAra(n, v);
+    if (propia !== undefined) {
+      const t = teclaDe[propia];
+      if (t) $('ajuda').textContent += ` → ${t.sil}`;
+      return tocarAra(propia, v);
+    }
+    if (n0 >= 48 && n0 <= 50) n = PADS_48[n0] || n0;            // per qualsevol canal
+    else if (canal === 10 && n0 >= 36 && n0 <= 51) n = PADS[(n0 - 36) % 8];
+    if (n !== undefined && zonesPer(n, v).length) {
+      const t = teclaDe[n];
+      if (t) $('ajuda').textContent += ` → ${t.sil}`;
+      return tocarAra(n, v);
+    }
     // Nota sense síl·laba: s'avisa, per a saber què envia el teclat
     const t = TEXTOS[lang];
     $('ajuda').textContent = t.midi_fora.replace('{n}', n0).replace('{c}', canal);
   }
   $('midi').addEventListener('click', activarMidi);
+
+  // ---------- Assignar tecles i pads de cada controlador («aprendre») ----------
+  // Es guarda en aquest navegador, per a cada controlador (pel seu nom):
+  // {"canal:nota": nota de la síl·laba}
+  let aprenent = false, triada = null;
+  function mapaDe(nom) {
+    try { return JSON.parse(llegir('midimapa.' + nom) || '{}'); } catch (e) { return {}; }
+  }
+  function triarSillaba(nota) {
+    triada = nota;
+    document.querySelectorAll('[data-nota].triada').forEach((el) => el.classList.remove('triada'));
+    const el = document.querySelector(`#teclat [data-nota="${nota}"]`);
+    if (el) el.classList.add('triada');
+    $('ajuda').classList.remove('avis');
+    $('ajuda').textContent = TEXTOS[lang].apr_premeu.replace('{s}', teclaDe[nota].sil);
+  }
+  function assignar(nom, canal, n0, v) {
+    const mapa = mapaDe(nom);
+    mapa[canal + ':' + n0] = triada;
+    desar('midimapa.' + nom, JSON.stringify(mapa));
+    const sil = teclaDe[triada].sil;
+    tocarAra(triada, v);
+    triada = null;
+    document.querySelectorAll('[data-nota].triada').forEach((el) => el.classList.remove('triada'));
+    $('ajuda').textContent = TEXTOS[lang].apr_fet.replace('{n}', n0).replace('{c}', canal).replace('{s}', sil);
+  }
+  function començarAprenentatge() {
+    aprenent = true; triada = null;
+    document.body.classList.add('aprenent');
+    if (document.body.dataset.vista === 'pantalla') posarVista('sillabes');
+    $('assigna-text').textContent = TEXTOS[lang].apr_acaba;
+    $('esborra').hidden = false;
+    $('ajuda').classList.remove('avis');
+    $('ajuda').textContent = TEXTOS[lang].apr_ajuda;
+  }
+  function acabarAprenentatge() {
+    aprenent = false; triada = null;
+    document.body.classList.remove('aprenent');
+    document.querySelectorAll('[data-nota].triada').forEach((el) => el.classList.remove('triada'));
+    $('assigna-text').textContent = TEXTOS[lang].apr_boto;
+    $('esborra').hidden = true;
+    posarVista(document.body.dataset.vista);  // torna a posar el text d'ajuda
+  }
+  $('assigna').addEventListener('click', () => (aprenent ? acabarAprenentatge() : començarAprenentatge()));
+  $('esborra').addEventListener('click', () => {
+    try {
+      Object.keys(localStorage).filter((k) => k.startsWith('tocatico.midimapa.')).forEach((k) => localStorage.removeItem(k));
+    } catch (e) { /* res */ }
+    $('ajuda').textContent = TEXTOS[lang].apr_esborrat;
+  });
 
   // ---------- Vistes, idioma i pantalla completa ----------
   const ajuda = $('ajuda');
@@ -432,6 +506,7 @@
     $('progres').setAttribute('aria-label', t.progres);
     ajuda.textContent = t[document.body.dataset.vista === 'pantalla' ? 'ajuda_pantalla' : 'ajuda_tecles'];
     pintarBotoPlay();
+    $('assigna-text').textContent = t[aprenent ? 'apr_acaba' : 'apr_boto'];
     if (!$('midi').classList.contains('connectat')) pintarMidi();
     desar('lang', lang);
   }

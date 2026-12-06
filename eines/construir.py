@@ -41,6 +41,10 @@ PER_MOSTRA = {
 }
 
 
+MARGE_INICI = 0.5   # segons de silenci abans de la primera nota
+CUA_FINAL = 4.0     # segons després de l'última nota (la mostra i la reverb)
+
+
 def nom_img(n):
     """«27 xic» -> «27-xic.jpg»"""
     return n.replace(' ', '-') + '.jpg'
@@ -85,7 +89,14 @@ def llegir_als():
                 continue
             notes.append([round(float(n.get('Time')) * 60 / tempo, 4), k, int(float(n.get('Velocity')))])
     notes.sort()
-    durada = float(clip.find('CurrentEnd').get('Value')) * 60 / tempo
+    # Els primers 46 s del clip són una prova de totes les tecles (per a despertar
+    # els llums de TouchDesigner), no l'obra. L'obra comença amb la primera frase
+    # de la partitura: to-ca-ti-co-to-ca (67 68 69 70 67 68).
+    frase = [67, 68, 69, 70, 67, 68]
+    inici = next(i for i in range(len(notes)) if [n[1] for n in notes[i:i + 6]] == frase)
+    t0 = notes[inici][0] - MARGE_INICI
+    notes = [[round(t - t0, 4), k, v] for t, k, v in notes[inici:]]
+    durada = notes[-1][0] + CUA_FINAL
     return zones, notes, tempo, durada
 
 
