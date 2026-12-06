@@ -1,0 +1,145 @@
+/* To-ca-ti-co-to-ca-tà · estètica neutra: grisos, la imatge posa el color */
+:root {
+  --fons: #f4f4f2;
+  --tinta: #1c1c1c;
+  --suau: #6b6b6b;
+  --vora: #d9d9d5;
+  --tecla: #ffffff;
+  --accent: #1c1c1c;
+  --radi: 10px;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, Roboto, "Helvetica Neue", Arial, sans-serif;
+  color: var(--tinta);
+  background: var(--fons);
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body {
+  display: flex; flex-direction: column;
+  min-height: 100dvh;
+  padding: 0 max(16px, env(safe-area-inset-right)) 0 max(16px, env(safe-area-inset-left));
+}
+button { font: inherit; color: inherit; cursor: pointer; }
+a { color: inherit; }
+
+/* Capçalera */
+.capcalera {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  padding: 12px 0 10px;
+}
+.titol h1 { margin: 0; font-size: 1.25rem; font-weight: 700; letter-spacing: .01em; }
+.titol p { margin: 2px 0 0; font-size: .85rem; color: var(--suau); }
+.controls { display: flex; gap: 10px; flex-wrap: wrap; }
+.segment { display: inline-flex; border: 1px solid var(--vora); border-radius: 8px; overflow: hidden; background: var(--tecla); }
+.segment button { border: 0; background: none; padding: 6px 11px; font-size: .85rem; color: var(--suau); }
+.segment button + button { border-left: 1px solid var(--vora); }
+.segment button[aria-pressed="true"] { background: var(--accent); color: #fff; }
+
+main { flex: 1; display: flex; flex-direction: column; gap: 10px; min-height: 0; }
+
+/* Pantalla: la imatge de l'última síl·laba */
+.pantalla {
+  position: relative; background: #000; border-radius: var(--radi); overflow: hidden;
+  aspect-ratio: 16 / 9; width: 100%; margin: 0 auto;
+  max-height: 36vh; max-width: calc(36vh * 16 / 9);
+}
+.pantalla img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; opacity: 0; }
+.pantalla img.visible { opacity: 1; }
+.portada {
+  position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  color: #fff; text-align: center; gap: .4em;
+}
+.portada { container-type: inline-size; }
+.portada span { font-weight: 800; font-size: 6.4cqw; letter-spacing: .03em; white-space: nowrap; }
+.portada small { color: #aaa; font-size: 2.6cqw; }
+.portada.amagada { display: none; }
+.boto-completa {
+  position: absolute; right: 8px; bottom: 8px; width: 34px; height: 34px; border-radius: 8px;
+  border: 0; background: rgba(255,255,255,.16); color: #fff; font-size: 1.1rem; opacity: .55;
+}
+.boto-completa:hover { opacity: 1; }
+.pantalla:fullscreen { max-height: none; max-width: none; border-radius: 0; }
+.pantalla:-webkit-full-screen { max-height: none; max-width: none; border-radius: 0; }
+
+/* Vista «pantalla»: la imatge ocupa tot l'espai i no hi ha tecles */
+body[data-vista="pantalla"] .pantalla { max-height: calc(100dvh - 210px); max-width: calc((100dvh - 210px) * 16 / 9); }
+body[data-vista="pantalla"] .teclat { display: none; }
+
+/* Transport */
+.transport { display: flex; align-items: center; gap: 12px; }
+.boto-play {
+  display: inline-flex; align-items: center; gap: 8px; white-space: nowrap;
+  border: 1px solid var(--accent); background: var(--accent); color: #fff;
+  border-radius: 999px; padding: 7px 16px 7px 13px; font-weight: 600; font-size: .92rem;
+}
+.boto-play .icona { font-size: .8rem; width: 1em; text-align: center; }
+.boto-play.actiu { background: var(--tecla); color: var(--accent); }
+.progres { flex: 1; height: 8px; border-radius: 4px; background: var(--vora); cursor: pointer; position: relative; touch-action: none; }
+.progres::before { content: ""; position: absolute; inset: -10px 0; } /* àrea de toc més gran */
+.progres-fet { height: 100%; width: 0; border-radius: 4px; background: var(--accent); }
+.temps { font-variant-numeric: tabular-nums; font-size: .85rem; color: var(--suau); white-space: nowrap; }
+.boto-midi {
+  display: inline-flex; align-items: center; gap: 7px; white-space: nowrap;
+  border: 1px solid var(--vora); background: var(--tecla); border-radius: 999px; padding: 6px 12px; font-size: .85rem; color: var(--suau);
+  max-width: 16rem; overflow: hidden; text-overflow: ellipsis;
+}
+.boto-midi .punt { width: 8px; height: 8px; border-radius: 50%; background: var(--vora); flex: none; }
+.boto-midi.connectat { color: var(--tinta); }
+.boto-midi.connectat .punt { background: #2e9d4f; }
+.ajuda { margin: 0; font-size: .85rem; color: var(--suau); text-align: center; }
+
+/* Teclat comú */
+.teclat { flex: 1; min-height: 300px; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.sil { font-weight: 700; letter-spacing: .02em; pointer-events: none; }
+.tecla-pc {
+  pointer-events: none; font-size: .68rem; color: var(--suau);
+  border: 1px solid var(--vora); border-radius: 4px; padding: 0 4px; line-height: 1.4;
+}
+
+/* Vista «síl·labes»: 4 files de 7 */
+.teclat.sillabes { display: grid; grid-template-columns: repeat(7, 1fr); grid-auto-rows: 1fr; gap: 8px; padding-bottom: 4px; }
+.pad {
+  position: relative; display: flex; align-items: center; justify-content: center;
+  border: 1px solid var(--vora); border-radius: var(--radi); background: var(--tecla);
+  /* més amunt, més fort: un degradat molt suau ho suggereix */
+  background-image: linear-gradient(to bottom, rgba(0,0,0,.055), rgba(0,0,0,0) 70%);
+  overflow: hidden; min-height: 52px; padding: 0;
+  transition: transform .08s ease;
+}
+.pad .sil { font-size: clamp(.95rem, 2.2vw, 1.6rem); }
+.pad .tecla-pc { position: absolute; top: 6px; left: 7px; }
+.pad .mini { position: absolute; left: 0; right: 0; bottom: 0; height: 6px; border-top: 1px solid var(--vora); pointer-events: none; }
+.pad.on { background: var(--accent); color: #fff; transform: scale(.97); }
+.pad.on .tecla-pc { color: #ccc; border-color: #555; }
+
+/* Vista «piano» */
+.teclat.piano { position: relative; min-height: 200px; margin-bottom: 4px; }
+.blanca, .negra {
+  position: absolute; top: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-end;
+  gap: 6px; padding: 0 0 10px; border-radius: 0 0 8px 8px;
+}
+.blanca { bottom: 0; background: var(--tecla); border: 1px solid var(--vora); z-index: 1; }
+.blanca .sil { font-size: clamp(.7rem, 1.5vw, 1.15rem); }
+.negra { height: 60%; background: #222; color: #fff; border: 1px solid #111; z-index: 2; padding-bottom: 8px; }
+.negra .sil { font-size: clamp(.6rem, 1.15vw, .95rem); }
+.negra .tecla-pc { color: #aaa; border-color: #555; }
+.blanca.on { background: #cfcfca; }
+.negra.on { background: #666; }
+
+/* Peu */
+.peu { padding: 14px 0 max(14px, env(safe-area-inset-bottom)); font-size: .75rem; color: var(--suau); text-align: center; }
+.peu p { margin: 3px 0; }
+
+/* Càrrega */
+.carregant {
+  position: fixed; inset: auto 0 20px; margin: auto; width: max-content; max-width: 90vw;
+  background: var(--accent); color: #fff; padding: 8px 16px; border-radius: 999px; font-size: .9rem;
+}
+.carregant.amagat { display: none; }
+
+@media (max-width: 640px) {
+  .transport { flex-wrap: wrap; }
+  .progres { flex-basis: 100%; order: 3; }
+  .teclat.sillabes { gap: 5px; }
+  .pad .tecla-pc { display: none; }
+  .tecla-pc { display: none; }
+}

@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>To-ca-ti-co-to-ca-tà · Carles Santos</title>
+<link rel="stylesheet" href="css/estil.css">
+</head>
+<body data-vista="sillabes">
+
+<header class="capcalera">
+  <div class="titol">
+    <h1>To-ca-ti-co-to-ca-tà</h1>
+    <p data-t="sub"></p>
+  </div>
+  <nav class="controls">
+    <div class="segment" role="group" aria-label="Vista" id="vistes">
+      <button data-vista="pantalla" data-t="v_pantalla"></button>
+      <button data-vista="sillabes" data-t="v_sillabes"></button>
+      <button data-vista="piano" data-t="v_piano"></button>
+    </div>
+    <div class="segment" role="group" aria-label="Idioma" id="idiomes">
+      <button data-lang="va">VAL</button>
+      <button data-lang="es">CAS</button>
+      <button data-lang="en">EN</button>
+    </div>
+  </nav>
+</header>
+
+<main>
+  <section class="pantalla" id="pantalla" aria-live="off">
+    <img id="imatge" alt="">
+    <div class="portada" id="portada">
+      <span>TO-CA-TI-CO-TO-CA-TÀ</span>
+      <small>Carles Santos</small>
+    </div>
+    <button class="boto-completa" id="completa" data-t-title="completa" aria-label="">⛶</button>
+  </section>
+
+  <section class="transport">
+    <button class="boto-play" id="play"><span class="icona" id="play-icona">▶</span> <span id="play-text" data-t="escolta"></span></button>
+    <div class="progres" id="progres" role="slider" tabindex="0" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+      <div class="progres-fet" id="progres-fet"></div>
+    </div>
+    <span class="temps" id="temps">0:00 / 5:01</span>
+    <button class="boto-midi" id="midi"><span class="punt" id="midi-punt"></span><span id="midi-text" data-t="midi"></span></button>
+  </section>
+
+  <p class="ajuda" id="ajuda"></p>
+
+  <section class="teclat" id="teclat" aria-label="Síl·labes"></section>
+</main>
+
+<footer class="peu">
+  <p><span data-t="veu"></span> · <span data-t="sampler"></span></p>
+  <p><a href="https://jlmirall.es" target="_blank" rel="noopener">José Luis Miralles Bono</a> · <a href="mailto:joseluismirallesbono@gmail.com">joseluismirallesbono@gmail.com</a> · <a href="https://ko-fi.com/miralles" target="_blank" rel="noopener" data-t="kofi"></a></p>
+  <p data-t-html="llic"></p>
+</footer>
+
+<div class="carregant" id="carregant"><span data-t="carregant"></span></div>
+
+<script src="js/textos.js"></script>
+<script src="dades/mapa.js"></script>
+<script src="dades/obra.js"></script>
+<script src="dades/sons.js"></script>
+<script src="js/tocatico.js"></script>
+</body>
+</html>
