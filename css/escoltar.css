@@ -1,0 +1,71 @@
+/* Mode «escoltar»: rotlle de piano, mapa de l'obra i interruptors de les síl·labes */
+/* El rotlle necessita les 28 files: en pantalles baixes, la pàgina creix i es desplaça
+   (el nucli fixa el body a l'altura de la finestra; si no, el peu tapa les últimes files) */
+body[data-mode="escoltar"] { height: auto; }
+body[data-mode="escoltar"] #panell-escoltar { flex: 1 0 auto; }
+.esc-barra { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.esc-etiq { font-size: .85rem; color: var(--suau); }
+.esc-espai { flex: 1; }
+.esc-barra .segment button { color: var(--tinta); }
+.esc-barra .segment button:active { background: var(--vora); }
+.esc-zoom { align-items: center; }
+.esc-zoom button { font-size: 1rem; line-height: 1; padding: 5px 12px; }
+.esc-zoom span {
+  min-width: 3.6em; text-align: center; font-size: .8rem; color: var(--suau);
+  font-variant-numeric: tabular-nums; border-left: 1px solid var(--vora); border-right: 1px solid var(--vora); padding: 6px 4px;
+}
+
+/* Graella: etiquetes a l'esquerra; mapa (dalt) i rotlle (baix) a la dreta */
+.esc-graella {
+  flex: 1 0 auto; display: grid;
+  grid-template-columns: 7.2rem minmax(0, 1fr);
+  grid-template-rows: 34px minmax(420px, 1fr);
+  row-gap: 8px;
+}
+.esc-cap-mapa { align-self: center; font-size: .75rem; color: var(--suau); padding-left: 8px; }
+.esc-llenc { position: relative; min-width: 0; min-height: 0; }
+.esc-llenc canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+.esc-llenc-mapa canvas { cursor: pointer; }
+.esc-llenc-rotlle { border: 1px solid var(--vora); border-left: 0; border-radius: 0 var(--radi) var(--radi) 0; overflow: hidden; }
+.esc-llenc-rotlle canvas { cursor: grab; }
+.esc-llenc-rotlle canvas:active { cursor: grabbing; }
+
+/* Una fila per síl·laba, amb el seu interruptor */
+.esc-files {
+  display: grid; min-height: 0; background: var(--fons);
+  border: 1px solid var(--vora); border-right: 1px solid var(--vora); border-radius: var(--radi) 0 0 var(--radi);
+  overflow: hidden;
+}
+.esc-fila {
+  display: flex; align-items: center; gap: 6px; min-height: 0; padding: 0 8px;
+  border: 0; background: var(--tecla); text-align: left; font-size: .78rem; line-height: 1;
+  touch-action: manipulation; -webkit-user-select: none; user-select: none;
+}
+.esc-fila:nth-child(even) { background: #f8f8f6; }
+.esc-fila:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.esc-int {
+  position: relative; flex: none; width: 22px; height: 12px; border-radius: 6px; background: var(--accent);
+  transition: background .12s;
+}
+.esc-int::after {
+  content: ""; position: absolute; top: 2px; left: 12px; width: 8px; height: 8px; border-radius: 50%; background: #fff;
+  transition: left .12s;
+}
+.esc-color { flex: none; width: 10px; height: 10px; border-radius: 3px; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .4); }
+.esc-sil { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.esc-sil sup { font-size: .7em; font-weight: 400; color: var(--suau); margin-left: 1px; }
+.esc-fila.sona .esc-sil { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 2px; }
+.esc-fila.sona { background: #ebebe6; }
+
+/* Silenciada: apagada */
+.esc-fila[aria-checked="false"] { background: #e6e6e2; }
+.esc-fila[aria-checked="false"] .esc-int { background: var(--vora); }
+.esc-fila[aria-checked="false"] .esc-int::after { left: 2px; }
+.esc-fila[aria-checked="false"] .esc-color { opacity: .3; }
+.esc-fila[aria-checked="false"] .esc-sil { color: var(--suau); font-weight: 400; text-decoration: line-through; }
+
+@media (max-width: 640px) {
+  .esc-graella { grid-template-columns: 5.6rem minmax(0, 1fr); }
+  .esc-fila { gap: 4px; padding: 0 5px; }
+  .esc-color { display: none; }
+}

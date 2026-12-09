@@ -1,0 +1,106 @@
+/* Mode «jugar»: pestanyes de jocs i joc «Eco» */
+
+/* Pestanyes dels jocs: en columna a l'esquerra (una per joc); en pantalles estretes, en fila dalt */
+body[data-mode="jugar"] #panell-jugar { display: grid; grid-template-columns: auto 1fr; align-items: start; gap: 16px; }
+.jg-jocs { flex-direction: column; }
+.jg-jocs button { padding: 12px 20px; font-size: 1rem; font-weight: 600; touch-action: manipulation; }
+.jg-jocs button + button { border-left: 0; border-top: 1px solid var(--vora); }
+.jg-joc[hidden], .eco [hidden] { display: none !important; }
+.jg-contingut { display: flex; flex-direction: column; }
+
+/* ---------- Eco ---------- */
+.eco { display: flex; flex-direction: column; gap: 12px; }
+
+/* Torn i missatge */
+.eco-dalt { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; min-height: 48px; }
+.eco-torn {
+  display: inline-flex; align-items: center; gap: 10px; min-width: 9.5em; justify-content: center;
+  padding: 8px 20px; border-radius: 999px; font-size: 1.3rem; font-weight: 700;
+  border: 2px solid var(--vora); background: var(--tecla); color: var(--suau);
+}
+.eco-torn-icona { font-size: 1.1em; line-height: 1; }
+.eco-torn[data-torn="escolta"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+.eco-torn[data-torn="escolta"] .eco-torn-icona { animation: eco-batec 0.7s ease-in-out infinite alternate; }
+.eco-torn[data-torn="tu"] { background: #fff; border-color: #2e9d4f; color: #1d6b35; }
+.eco-torn[data-torn="be"] { background: #2e9d4f; border-color: #2e9d4f; color: #fff; }
+.eco-torn[data-torn="mal"] { background: #fff; border-color: #c98a00; color: #8a5d00; }
+@keyframes eco-batec { from { opacity: .45; } to { opacity: 1; } }
+
+.eco-missatge { margin: 0; flex: 1; min-width: 12em; font-size: 1.1rem; color: var(--tinta); }
+.eco-etiqueta-obra {
+  font-size: .8rem; color: var(--suau); border: 1px solid var(--vora); border-radius: 999px; padding: 3px 10px; background: var(--tecla);
+}
+
+/* Caselles: una per síl·laba del motiu */
+.eco-caselles {
+  list-style: none; margin: 0; padding: 0;
+  display: flex; gap: 8px; justify-content: center; min-height: 70px;
+}
+.casella {
+  position: relative; flex: 1 1 0; min-width: 56px; max-width: 150px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  border: 2px solid var(--vora); border-radius: var(--radi); background: var(--tecla);
+  font-size: clamp(1.1rem, 2.4vw, 1.6rem); font-weight: 700; letter-spacing: .02em;
+}
+.eco.amb-ritme .casella { max-width: none; }
+.eco.amb-ritme .eco-caselles { justify-content: flex-start; }
+.casella.buida::after {
+  content: ""; width: 12px; height: 12px; border-radius: 50%; background: var(--vora);
+}
+.casella.sona { animation: eco-sona .45s ease-out; }
+.casella.sona.buida::after { animation: eco-punt .45s ease-out; }
+@keyframes eco-sona { from { border-color: var(--accent); transform: scale(1.06); } to { border-color: var(--vora); transform: none; } }
+@keyframes eco-punt { from { background: var(--accent); transform: scale(1.8); } to { background: var(--vora); transform: none; } }
+.casella.be { border-color: #2e9d4f; background: #e7f5ec; color: #1d6b35; }
+.casella.mal { border-color: #a33; background: #fbeaea; color: #a33; }
+.casella.mal .eco-sil { text-decoration: line-through; text-decoration-thickness: 2px; }
+.casella.revela { border-style: dashed; color: var(--suau); font-weight: 600; }
+.casella.ritme-mal { border-color: #c98a00; background: #fff5d9; color: #8a5d00; }
+.eco-esperada { font-size: .6em; font-weight: 600; color: var(--tinta); }
+.eco-esperada::before { content: "→ "; color: var(--suau); }
+
+/* Botons i marcador */
+.eco-baix { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.eco-boto {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 50px; padding: 0 22px;
+  border: 1px solid var(--vora); border-radius: 999px; background: var(--tecla);
+  font-size: 1.05rem; font-weight: 600; white-space: nowrap; touch-action: manipulation;
+}
+.eco-boto.principal { background: var(--accent); border-color: var(--accent); color: #fff; min-width: 9em; justify-content: center; }
+.eco-boto.principal .icona { font-size: .8em; }
+.eco-boto:disabled { opacity: .45; cursor: default; }
+.eco-boto:active:not(:disabled), .eco-fletxa:active:not(:disabled) { transform: scale(.97); }
+.eco-boto.commuta .caixa {
+  width: 20px; height: 20px; border: 2px solid var(--suau); border-radius: 5px;
+  display: inline-flex; align-items: center; justify-content: center; font-size: .8rem; line-height: 1;
+}
+.eco-boto.commuta[aria-pressed="true"] .caixa { background: var(--accent); border-color: var(--accent); color: #fff; }
+.eco-boto.commuta[aria-pressed="true"] .caixa::after { content: "✓"; }
+
+.eco-nivell { display: inline-flex; align-items: center; gap: 6px; }
+.eco-fletxa {
+  width: 50px; height: 50px; border-radius: 50%; border: 1px solid var(--vora); background: var(--tecla);
+  font-size: 1.6rem; line-height: 1; padding: 0 0 4px; touch-action: manipulation;
+}
+.eco-fletxa:disabled { opacity: .35; cursor: default; }
+.eco-nivell-text { font-size: 1.05rem; white-space: nowrap; min-width: 6.5em; text-align: center; }
+.eco-nivell-text .num { font-size: 1.3rem; }
+.eco-punts-nivell { font-size: .8rem; color: var(--suau); letter-spacing: .1em; }
+
+.eco-marcador { display: flex; gap: 18px; margin: 0 0 0 auto; }
+.eco-marcador div { text-align: center; }
+.eco-marcador dt { font-size: .75rem; color: var(--suau); }
+.eco-marcador dd { margin: 0; font-size: 1.2rem; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.eco-marcador .record { font-size: .95rem; font-weight: 600; color: var(--suau); }
+
+@media (max-width: 640px) {
+  body[data-mode="jugar"] #panell-jugar { display: flex; flex-direction: column; gap: 10px; }
+  .jg-jocs { flex-direction: row; align-self: flex-start; }
+  .jg-jocs button + button { border-top: 0; border-left: 1px solid var(--vora); }
+  .eco-torn { font-size: 1.1rem; min-width: 0; padding: 6px 14px; }
+  .eco-missatge { font-size: 1rem; }
+  .eco-boto { padding: 0 16px; min-height: 46px; }
+  .eco-marcador { margin-left: 0; width: 100%; justify-content: space-around; }
+  .eco-caselles { gap: 5px; min-height: 58px; }
+  .casella { min-width: 40px; }
+}

@@ -4,9 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>To-ca-ti-co-to-ca-tà · Carles Santos</title>
-<link rel="stylesheet" href="css/estil.css?v=8">
+<link rel="stylesheet" href="css/estil.css?v=10">
+<link rel="stylesheet" href="css/escoltar.css?v=10">
+<link rel="stylesheet" href="css/crear.css?v=10">
+<link rel="stylesheet" href="css/crear-ritme.css?v=10">
+<link rel="stylesheet" href="css/jugar.css?v=10">
 </head>
-<body data-vista="sillabes">
+<body data-vista="sillabes" data-mode="tocar">
 
 <header class="capcalera">
   <div class="titol">
@@ -14,6 +18,12 @@
     <p data-t="sub"></p>
   </div>
   <nav class="controls">
+    <div class="segment modes" role="group" aria-label="Mode" id="modes">
+      <button data-mode="tocar" data-t="m_tocar"></button>
+      <button data-mode="escoltar" data-t="m_escoltar"></button>
+      <button data-mode="crear" data-t="m_crear"></button>
+      <button data-mode="jugar" data-t="m_jugar"></button>
+    </div>
     <div class="segment" role="group" aria-label="Vista" id="vistes">
       <button data-vista="pantalla" data-t="v_pantalla"></button>
       <button data-vista="sillabes" data-t="v_sillabes"></button>
@@ -51,6 +61,11 @@
 
   <p class="ajuda" id="ajuda"></p>
 
+  <!-- Cada mode omple el seu panell (js/escoltar.js, js/crear-*.js, js/jugar.js) -->
+  <section class="panell" id="panell-escoltar"></section>
+  <section class="panell" id="panell-crear"></section>
+  <section class="panell" id="panell-jugar"></section>
+
   <section class="teclat" id="teclat" aria-label="Síl·labes"></section>
 </main>
 
@@ -62,10 +77,15 @@
 
 <div class="carregant" id="carregant"><span data-t="carregant"></span></div>
 
-<script src="js/textos.js?v=8"></script>
-<script src="dades/mapa.js?v=8"></script>
-<script src="dades/obra.js?v=8"></script>
-<script src="dades/sons.js?v=8"></script>
-<script src="js/tocatico.js?v=8"></script>
+<script src="js/textos.js?v=10"></script>
+<script src="dades/mapa.js?v=10"></script>
+<script src="dades/obra.js?v=10"></script>
+<script src="dades/sons.js?v=10"></script>
+<script src="js/tocatico.js?v=10"></script>
+<script src="js/escoltar.js?v=10"></script>
+<script src="js/crear.js?v=10"></script>
+<script src="js/crear-cuadricula.js?v=10"></script>
+<script src="js/crear-looper.js?v=10"></script>
+<script src="js/jugar.js?v=10"></script>
 </body>
 </html>

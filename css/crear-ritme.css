@@ -1,0 +1,135 @@
+/* Mode «crear» · pestanyes Quadrícula (js/crear-cuadricula.js) i Looper (js/crear-looper.js) */
+
+/* ---------- Comú: barra d'eines i botons grans (pissarra digital) ---------- */
+.rt-barra { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.rt-espai { flex: 1; }
+.rt-boto {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; white-space: nowrap;
+  min-height: 46px; padding: 8px 18px; border-radius: 999px;
+  border: 1px solid var(--accent); background: var(--accent); color: #fff;
+  font-weight: 600; font-size: 1rem; touch-action: manipulation;
+}
+.rt-boto.actiu { background: var(--tecla); color: var(--accent); }
+.rt-boto.rt-secundari { border-color: var(--vora); background: var(--tecla); color: var(--tinta); font-weight: 500; }
+.rt-boto.rt-confirma { border-color: #a33; background: #a33; color: #fff; }
+.rt-boto:disabled { opacity: .4; cursor: default; }
+.rt-icona { font-size: .85rem; width: 1em; text-align: center; }
+.rt-camp { display: inline-flex; align-items: center; gap: 8px; font-size: .9rem; color: var(--suau); }
+.rt-export { display: inline-flex; gap: 8px; flex-wrap: wrap; }
+.rt-export.rt-inactiu { opacity: .4; pointer-events: none; }
+
+/* ---------- Quadrícula ---------- */
+.qd { display: flex; flex-direction: column; gap: 10px; }
+.qd-tempo input { width: 150px; height: 30px; accent-color: var(--accent); }
+.qd-tempo-val { min-width: 2.2em; font-variant-numeric: tabular-nums; font-weight: 600; color: var(--tinta); }
+.qd-compassos button { min-width: 44px; min-height: 40px; font-size: .95rem; font-weight: 600; }
+.qd-llegenda { display: inline-flex; gap: 12px; font-size: .8rem; color: var(--suau); }
+.qd-llegenda > span { display: inline-flex; align-items: center; gap: 5px; }
+.qd-mostra {
+  display: inline-block; width: 18px; height: 18px; border-radius: 4px;
+  border: 1px solid var(--vora); background: var(--tecla); position: relative;
+}
+
+.qd-marc { overflow-x: auto; padding-bottom: 2px; }
+/* Les columnes les posa el JS (style.gridTemplateColumns): capçalera, passos i separadors entre temps */
+.qd-graella {
+  display: grid; gap: 4px; align-items: stretch;
+  user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; touch-action: none;
+}
+.qd-sep { display: block; }
+.qd-sep.compas { border-left: 2px solid var(--vora); margin-left: 3px; }
+
+.qd-num {
+  text-align: center; font-size: .85rem; font-weight: 700; color: var(--suau);
+  font-variant-numeric: tabular-nums; padding: 2px 0; border-radius: 4px;
+}
+.qd-num.ara { background: var(--accent); color: #fff; }
+
+.qd-cap { display: flex; align-items: stretch; gap: 4px; }
+.qd-nom {
+  flex: 1; display: inline-flex; align-items: center; gap: 6px; justify-content: flex-start;
+  min-height: 46px; padding: 0 10px; border: 1px solid var(--vora); border-radius: 8px; background: var(--tecla);
+}
+.qd-sil { font-weight: 700; font-size: 1.05rem; }
+.qd-lleva {
+  width: 34px; border: 1px solid var(--vora); border-radius: 8px; background: var(--tecla);
+  color: var(--suau); font-size: 1.2rem; line-height: 1;
+}
+.qd-lleva:hover { color: #a33; border-color: #a33; }
+
+.qd-cel {
+  position: relative; min-height: 46px; padding: 0; border-radius: 6px;
+  border: 1px solid var(--vora); background: var(--tecla);
+}
+.qd-cel.parell.n0 { background: #ebebe7; }
+/* normal (mf): gris */
+.qd-cel.n1, .qd-mostra.n1 { background: #8a8a85; border-color: #8a8a85; }
+/* forta (f): negre amb el signe d'accent */
+.qd-cel.n2, .qd-mostra.n2 { background: var(--accent); border-color: var(--accent); }
+.qd-cel.n2::after, .qd-mostra.n2::after {
+  content: ">"; position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+  color: #fff; font-weight: 800; font-size: 1.05rem; pointer-events: none;
+}
+.qd-mostra.n2::after { font-size: .75rem; }
+/* el pas que sona */
+.qd-cel.ara { box-shadow: 0 0 0 3px #e0a100; z-index: 1; }
+.qd-cel.ara.n1, .qd-cel.ara.n2 { transform: scale(1.06); }
+
+.qd-peu { display: flex; gap: 10px; }
+/* Finestra per a triar la síl·laba d'una fila nova (<dialog>, damunt de tot) */
+.qd-selector {
+  width: min(920px, 94vw); max-height: 90vh; overflow: auto;
+  border: 1px solid var(--vora); border-radius: var(--radi); background: var(--tecla); color: var(--tinta);
+  padding: 14px 16px 16px; box-shadow: 0 12px 40px rgba(0,0,0,.25);
+}
+.qd-selector::backdrop { background: rgba(0,0,0,.35); }
+.qd-selector-titol { margin: 0 0 10px; display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: .95rem; }
+.qd-opcions { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+.qd-opcio {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 46px;
+  border: 1px solid var(--vora); border-radius: 8px; background: var(--fons);
+}
+.qd-opcio:disabled { opacity: .35; cursor: default; }
+.qd-nom .tecla-pc, .qd-opcio .tecla-pc { font-size: .62rem; }
+
+/* ---------- Looper ---------- */
+.lp { display: flex; flex-direction: column; gap: 10px; }
+.lp-grava .lp-punt { color: #d33; font-size: 1.1rem; line-height: 1; }
+.lp-grava.gravant { background: #c62828; border-color: #c62828; }
+.lp-grava.gravant .lp-punt { color: #fff; animation: lp-batec 1s ease-in-out infinite; }
+@keyframes lp-batec { 50% { opacity: .3; } }
+
+.lp-compte { display: flex; align-items: center; gap: 12px; }
+.lp-barra { flex: 1; height: 14px; border-radius: 7px; background: var(--vora); overflow: hidden; }
+.lp-barra-fet { height: 100%; width: 0; background: var(--accent); }
+.lp-barra.gravant .lp-barra-fet {
+  background: repeating-linear-gradient(-45deg, #c62828 0 12px, #e57373 12px 24px);
+  background-size: 34px 34px; animation: lp-ratlles .8s linear infinite;
+}
+@keyframes lp-ratlles { to { background-position: 34px 0; } }
+.lp-barra-text { min-width: 8.5em; text-align: right; font-variant-numeric: tabular-nums; font-size: .9rem; color: var(--suau); }
+
+.lp-capes { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.lp-buit { color: var(--suau); font-size: .9rem; padding: 6px 2px; }
+.lp-capa {
+  display: flex; align-items: center; gap: 10px; padding: 6px 8px 6px 14px;
+  border: 1px solid var(--vora); border-radius: var(--radi); background: var(--tecla);
+}
+.lp-capa.gravant { border-color: #c62828; box-shadow: inset 4px 0 0 #c62828; }
+.lp-capa.muda .lp-capa-nom, .lp-capa.muda .lp-capa-notes, .lp-capa.muda .lp-pista { opacity: .4; }
+.lp-capa-nom { font-weight: 700; min-width: 4.5em; }
+.lp-capa-notes { color: var(--suau); font-size: .85rem; min-width: 5.5em; }
+.lp-capa .rt-boto { min-height: 40px; padding: 6px 14px; font-size: .9rem; }
+.lp-capa .rt-boto[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+/* pista de la capa: una marca per nota i el capçal que recorre el bucle */
+.lp-pista { flex: 1; position: relative; height: 26px; border-radius: 6px; background: var(--fons); overflow: hidden; }
+.lp-pista i { position: absolute; top: 4px; bottom: 4px; width: 3px; margin-left: -1px; border-radius: 2px; background: var(--tinta); }
+.lp-capa.gravant .lp-pista i { background: #c62828; }
+.lp-capcal { position: absolute; top: 0; bottom: 0; width: 2px; background: #e0a100; }
+
+@media (max-width: 640px) {
+  .qd-llegenda { display: none; }
+  .qd-opcions { grid-template-columns: repeat(4, 1fr); }
+  .lp-capa { flex-wrap: wrap; }
+  .lp-pista { flex-basis: 100%; order: 5; }
+}

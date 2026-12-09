@@ -16,10 +16,18 @@ Abre `index.html` con doble clic (no necesita servidor ni conexión). Funciona i
 - **Escoltar l'obra:** toca con el sampler las 927 notas de la obra (del clip MIDI de 2020; dura 4:06); la barra permite saltar a cualquier punto. Barra espaciadora: empezar y parar.
 - **Idiomas:** valenciano, castellano e inglés. Enlace directo: `index.html?vista=pantalla&lang=es`.
 
+**Modos** (arriba):
+
+- **Tocar:** el sampler (vistas Pantalla, Síl·labes y Piano).
+- **Escoltar:** la obra en un piano roll que avanza mientras suena, con el mapa de toda la obra arriba (clicar o arrastrar para moverse, zoom) y un interruptor por sílaba para silenciarla («Totes» / «Cap» para dejar sonar una sola).
+- **Crear:** *Frase* (se elige una figura rítmica y luego la sílaba; hasta 4 compases de 4/4; se ve en notación o en bloques), *Quadrícula* (secuenciador de 16 pasos para ostinatos) y *Looper* (grabar y superponer capas). Cada una se guarda en audio (WAV) y en MIDI.
+- **Jugar:** *Eco*, dictado rítmico: la página toca un motivo y hay que repetirlo; 13 niveles (los últimos, con trozos de la obra) y opción «Amb ritme».
+
 ## Cómo funciona
 
 - `js/tocatico.js` — el sampler (Web Audio API, sin librerías): reproduce el *Sampler* de Ableton: cada zona tiene su tecla y su rango de velocidad con fundido entre capas; la velocidad no cambia el volumen, solo elige la capa (como en el original); cada muestra suena entera y repetir una tecla corta la nota anterior; máximo 6 voces.
 - `js/textos.js` — los textos en los tres idiomas.
+- `js/escoltar.js`, `js/crear.js` (pestañas y Frase), `js/crear-cuadricula.js`, `js/crear-looper.js`, `js/jugar.js` — los modos, cada uno con su CSS en `css/`. La API común está descrita en `CLAUDE.md`.
 - `css/estil.css` — estilos.
 - `dades/` — generado por `eines/construir.py`: `mapa.js` (zonas y teclas), `obra.js` (el clip MIDI en segundos) y `sons.js` (las 67 muestras en MP3 mono a 128 kbps, en base64, para que funcione con doble clic).
 - `imatges/` — las 28 imágenes a 1280×720.

@@ -30,6 +30,13 @@
   MAPA.tecles.forEach((t) => { notaDeCodi[t.codi] = t.nota; });
   let lang = 'va';
 
+  // ---------- Esdeveniments (per als mòduls dels altres modes) ----------
+  // 'tocada' {nota, v, t}: una nota tocada en directe (pantalla, teclat o MIDI)
+  // 'mode' (mode), 'idioma' (lang), 'llest' (): sons carregats
+  const oients = {};
+  const on = (ev, fn) => { (oients[ev] = oients[ev] || []).push(fn); };
+  const emetre = (ev, x) => (oients[ev] || []).forEach((fn) => { try { fn(x); } catch (e) { console.error(e); } });
+
   // ---------- Àudio ----------
   function crearContext() {
     if (ctx) return ctx;
@@ -173,6 +180,12 @@
     return { img: principal.z.img || (t && t.img), nota: t ? t.nota : nota };
   }
 
+  // Talla el que sona d'una síl·laba (en silenciar-la en el mode Escoltar)
+  function callarNota(nota) {
+    if (!ctx) return;
+    for (const veu of veus.slice()) if (veu.nota === nota) apagar(veu, ctx.currentTime);
+  }
+
   function silenci() {
     if (!ctx) return;
     for (const veu of veus.slice()) apagar(veu, ctx.currentTime);
@@ -209,11 +222,13 @@
     if (!llest) return;
     if (ctx.state !== 'running') ctx.resume();
     const r = tocar(nota, v, ctx.currentTime);
-    if (r) mostrar(r);
+    if (r) { mostrar(r); emetre('tocada', { nota: r.nota, v, t: ctx.currentTime }); }
   }
 
   // ---------- L'obra ----------
-  const obra = { enMarxa: false, zero: 0, i: 0, rellotge: null, des: 0 };
+  // pos: on es reprén la reproducció (s'actualitza en parar; torna a 0 en acabar)
+  const obra = { enMarxa: false, zero: 0, i: 0, rellotge: null, des: 0, pos: 0 };
+  const silenciades = new Set();   // síl·labes que no sonen en l'obra (mode Escoltar)
   const ANTICIPACIO = 0.15;
 
   function programarObra() {
@@ -221,6 +236,7 @@
     const N = OBRA.notes;
     while (obra.i < N.length && obra.zero + N[obra.i][0] <= fins) {
       const [t, k, v] = N[obra.i++];
+      if (silenciades.has(k)) continue;
       const quan = obra.zero + t;
       programarVisual(tocar(k, v, quan), quan);
     }
@@ -244,6 +260,8 @@
   function pararObra(alFinal) {
     if (obra.rellotge) clearInterval(obra.rellotge);
     obra.rellotge = null;
+    if (alFinal) obra.pos = 0;
+    else if (obra.enMarxa) obra.pos = Math.min(Math.max(ctx.currentTime - obra.zero, 0), OBRA.durada);
     if (obra.enMarxa && !alFinal) silenci();
     obra.enMarxa = false;
     cua.length = 0;
@@ -264,7 +282,7 @@
     $('play').classList.toggle('actiu', obra.enMarxa);
   }
 
-  $('play').addEventListener('click', () => (obra.enMarxa ? pararObra(false) : iniciarObra(0)));
+  $('play').addEventListener('click', () => (obra.enMarxa ? pararObra(false) : iniciarObra(obra.pos)));
   $('progres').addEventListener('pointerdown', (e) => {
     const r = e.currentTarget.getBoundingClientRect();
     const des = OBRA.durada * Math.min(Math.max((e.clientX - r.left) / r.width, 0), 1);
@@ -352,9 +370,11 @@
   const premudes = new Set();
   window.addEventListener('keydown', (e) => {
     if (e.metaKey || e.ctrlKey || e.altKey) return;
-    if (e.code === 'Space' && e.target === document.body) {
+    if (e.target.closest && e.target.closest('input, textarea, select, [contenteditable]')) return;
+    const modeObra = ['tocar', 'escoltar'].includes(document.body.dataset.mode);
+    if (e.code === 'Space' && modeObra && (e.target === document.body || e.target.closest('.transport'))) {
       e.preventDefault();
-      return obra.enMarxa ? pararObra(false) : iniciarObra(0);
+      return obra.enMarxa ? pararObra(false) : iniciarObra(obra.pos);
     }
     const n = notaDeCodi[e.code];
     if (n === undefined) return;
@@ -474,7 +494,7 @@
     document.querySelectorAll('[data-nota].triada').forEach((el) => el.classList.remove('triada'));
     $('assigna-text').textContent = TEXTOS[lang].apr_boto;
     $('esborra').hidden = true;
-    posarVista(document.body.dataset.vista);  // torna a posar el text d'ajuda
+    if (document.body.dataset.mode === 'tocar') ajudaTocar(); else emetre('mode', document.body.dataset.mode);
   }
   $('assigna').addEventListener('click', () => (aprenent ? acabarAprenentatge() : començarAprenentatge()));
   $('esborra').addEventListener('click', () => {
@@ -490,8 +510,23 @@
     document.body.dataset.vista = v;
     document.querySelectorAll('#vistes button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.vista === v));
     if (v === 'piano') construirPiano(); else construirSillabes();
-    ajuda.textContent = TEXTOS[lang][v === 'pantalla' ? 'ajuda_pantalla' : 'ajuda_tecles'];
+    if (document.body.dataset.mode === 'tocar') ajudaTocar();
     desar('vista', v);
+  }
+  function ajudaTocar() {
+    ajuda.classList.remove('avis');
+    ajuda.textContent = TEXTOS[lang][document.body.dataset.vista === 'pantalla' ? 'ajuda_pantalla' : 'ajuda_tecles'];
+  }
+  // Modes: tocar · escoltar · crear · jugar
+  function posarMode(m) {
+    if (!['tocar', 'escoltar', 'crear', 'jugar'].includes(m)) m = 'tocar';
+    if (aprenent) acabarAprenentatge();
+    if (!['tocar', 'escoltar'].includes(m) && obra.enMarxa) pararObra(false);
+    document.body.dataset.mode = m;
+    document.querySelectorAll('#modes button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.mode === m));
+    if (m === 'tocar') ajudaTocar();
+    desar('mode', m);
+    emetre('mode', m);
   }
   function posarIdioma(l) {
     lang = TEXTOS[l] ? l : 'va';
@@ -504,13 +539,15 @@
     });
     document.querySelectorAll('#idiomes button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.lang === lang));
     $('progres').setAttribute('aria-label', t.progres);
-    ajuda.textContent = t[document.body.dataset.vista === 'pantalla' ? 'ajuda_pantalla' : 'ajuda_tecles'];
+    if (document.body.dataset.mode === 'tocar') ajudaTocar();
     pintarBotoPlay();
     $('assigna-text').textContent = t[aprenent ? 'apr_acaba' : 'apr_boto'];
     if (!$('midi').classList.contains('connectat')) pintarMidi();
     desar('lang', lang);
+    emetre('idioma', lang);
   }
   document.querySelectorAll('#vistes button').forEach((b) => b.addEventListener('click', () => posarVista(b.dataset.vista)));
+  document.querySelectorAll('#modes button').forEach((b) => b.addEventListener('click', () => posarMode(b.dataset.mode)));
   document.querySelectorAll('#idiomes button').forEach((b) => b.addEventListener('click', () => posarIdioma(b.dataset.lang)));
 
   const pantalla = $('pantalla');
@@ -536,6 +573,7 @@
   posarIdioma(qs.get('lang') || llegir('lang') || 'va');
   posarVista(qs.get('vista') || llegir('vista') || 'sillabes');
   pintarProgres(0);
+  const modeInicial = qs.get('mode') || llegir('mode') || 'tocar';
 
   // El navegador només deixa sonar després d'un gest: es reprén el context al primer toc
   const desbloquejar = () => { if (ctx && ctx.state !== 'running') ctx.resume(); };
@@ -545,11 +583,107 @@
     llest = true;
     $('carregant').classList.add('amagat');
     requestAnimationFrame(bucle);
+    emetre('llest');
   }).catch((err) => {
     $('carregant').textContent = 'Error: ' + err;
     console.error(err);
   });
 
-  // Per a proves des de la consola
-  window.tocatico = { tocar: tocarAra, midi: missatgeMidi, iniciarObra, pararObra, buffers, veus, get ctx() { return ctx; } };
+  // ---------- Exportar: àudio (WAV) i MIDI ----------
+  // events: [{t (s), nota, v}]. Es renderitza amb la mateixa cadena (volum, reverb, limitador).
+  async function renderitzar(events, durada) {
+    const sr = 44100;
+    const oc = new OfflineAudioContext(2, Math.ceil(sr * durada), sr);
+    const lim = oc.createDynamicsCompressor();
+    lim.threshold.value = -3; lim.knee.value = 0; lim.ratio.value = 20; lim.attack.value = 0.002; lim.release.value = 0.1;
+    lim.connect(oc.destination);
+    const bus = oc.createGain(); bus.gain.value = VOLUM_PISTA; bus.connect(lim);
+    if (reverbActiva) {
+      const env = oc.createGain(); env.gain.value = ENVIAMENT_REVERB;
+      const pd = oc.createDelay(0.1); pd.delayTime.value = 0.0025;
+      const cv = oc.createConvolver(); cv.buffer = respostaReverb(oc, 2.5);
+      const ag = oc.createBiquadFilter(); ag.type = 'highshelf'; ag.frequency.value = 4500; ag.gain.value = -3;
+      bus.connect(env).connect(pd).connect(cv).connect(ag).connect(lim);
+    }
+    const actives = [];
+    for (const e of events.slice().sort((a, b) => a.t - b.t)) {
+      for (const x of actives) if (x.nota === e.nota && x.fi > e.t) { x.g.gain.setValueAtTime(x.g.gain.value, e.t); x.g.gain.linearRampToValueAtTime(0, e.t + 0.015); x.fi = e.t; }
+      for (const { z, g } of zonesPer(e.nota, e.v)) {
+        const b = buffers[z.mostra]; if (!b) continue;
+        const src = oc.createBufferSource(); src.buffer = b.buf;
+        src.playbackRate.value = Math.pow(2, (e.nota - z.arrel) / 12);
+        const gn = oc.createGain(); gn.gain.value = g;
+        src.connect(gn).connect(bus); src.start(e.t, b.inici);
+        actives.push({ nota: e.nota, g: gn, fi: e.t + b.buf.duration });
+      }
+    }
+    return wav(await oc.startRendering());
+  }
+  function wav(ab) {
+    const n = ab.length, ch = ab.numberOfChannels, sr = ab.sampleRate;
+    const dv = new DataView(new ArrayBuffer(44 + n * ch * 2));
+    const str = (o, s) => { for (let i = 0; i < s.length; i++) dv.setUint8(o + i, s.charCodeAt(i)); };
+    str(0, 'RIFF'); dv.setUint32(4, 36 + n * ch * 2, true); str(8, 'WAVE'); str(12, 'fmt ');
+    dv.setUint32(16, 16, true); dv.setUint16(20, 1, true); dv.setUint16(22, ch, true);
+    dv.setUint32(24, sr, true); dv.setUint32(28, sr * ch * 2, true); dv.setUint16(32, ch * 2, true); dv.setUint16(34, 16, true);
+    str(36, 'data'); dv.setUint32(40, n * ch * 2, true);
+    const dades = []; for (let c = 0; c < ch; c++) dades.push(ab.getChannelData(c));
+    let o = 44;
+    for (let i = 0; i < n; i++) for (let c = 0; c < ch; c++) {
+      const x = Math.max(-1, Math.min(1, dades[c][i])); dv.setInt16(o, x < 0 ? x * 0x8000 : x * 0x7fff, true); o += 2;
+    }
+    return new Blob([dv], { type: 'audio/wav' });
+  }
+  // MIDI estàndard (format 0). events: [{t (s), nota, v, d (s, opcional)}]
+  function midiArxiu(events, tempo) {
+    tempo = tempo || 120;
+    const PPQ = 480, tick = (s) => Math.round(s * tempo / 60 * PPQ);
+    const ev = [];
+    for (const e of events) {
+      const d = e.d || 0.25;
+      ev.push({ k: tick(e.t), b: [0x90, e.nota, Math.max(1, Math.min(127, e.v | 0))] });
+      ev.push({ k: tick(e.t + d), b: [0x80, e.nota, 64] });
+    }
+    ev.sort((a, b) => a.k - b.k || (a.b[0] === 0x80 ? -1 : 1));
+    const vlq = (x) => { const o = [x & 0x7f]; while ((x >>= 7)) o.unshift((x & 0x7f) | 0x80); return o; };
+    const us = Math.round(60000000 / tempo);
+    let pista = [0, 0xff, 0x51, 3, (us >> 16) & 255, (us >> 8) & 255, us & 255];
+    const nom = Array.from(new TextEncoder().encode('To-ca-ti-co-to-ca-ta'));
+    pista = pista.concat([0, 0xff, 0x03, nom.length], nom);
+    let ant = 0;
+    for (const e of ev) { pista = pista.concat(vlq(e.k - ant), e.b); ant = e.k; }
+    pista = pista.concat([0, 0xff, 0x2f, 0]);
+    const cap = [0x4d, 0x54, 0x68, 0x64, 0, 0, 0, 6, 0, 0, 0, 1, (PPQ >> 8) & 255, PPQ & 255];
+    const L = pista.length;
+    const trk = [0x4d, 0x54, 0x72, 0x6b, (L >>> 24) & 255, (L >>> 16) & 255, (L >>> 8) & 255, L & 255];
+    return new Blob([new Uint8Array(cap.concat(trk, pista))], { type: 'audio/midi' });
+  }
+  function descarregar(blob, nom) {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = nom;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+  }
+  // Durada (s) de la mostra que sona per a una nota i velocitat
+  function duradaNota(nota, v) {
+    let millor = null;
+    for (const x of zonesPer(nota, v)) if (!millor || x.g > millor.g) millor = x;
+    const b = millor && buffers[millor.z.mostra];
+    return b ? (b.buf.duration - b.inici) / Math.pow(2, (nota - millor.z.arrel) / 12) : 0.3;
+  }
+
+  // API per als mòduls dels modes (js/escoltar.js, js/crear.js, js/jugar.js) i per a proves
+  window.tocatico = {
+    MAPA, OBRA, teclaDe, obra, silenciades, on, emetre,
+    tocar, tocarAra, mostrar, programarVisual, silenci, callarNota, pintarProgres,
+    cancelarVisuals() { cua.length = 0; }, iniciarObra, pararObra, zonesPer, duradaNota,
+    renderitzar, midiArxiu, descarregar, desar, llegir, fmt,
+    midi: missatgeMidi, buffers, veus,
+    get ctx() { return ctx; }, get llest() { return llest; },
+    get lang() { return lang; }, get t() { return TEXTOS[lang]; },
+    get mode() { return document.body.dataset.mode; },
+    ajuda(text, avis) { ajuda.textContent = text; ajuda.classList.toggle('avis', !!avis); },
+  };
+  // El mode inicial, quan ja hi ha API (els mòduls es carreguen després: es posa al final de la càrrega)
+  window.addEventListener('DOMContentLoaded', () => posarMode(modeInicial));
 })();

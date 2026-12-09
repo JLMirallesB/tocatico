@@ -155,3 +155,27 @@ body.aprenent .ajuda { color: var(--tinta); font-weight: 600; }
   .pad .tecla-pc { display: none; }
   .tecla-pc { display: none; }
 }
+
+/* ---------- Modes: tocar · escoltar · crear · jugar ---------- */
+.segment.modes button { font-weight: 600; color: var(--tinta); }
+.segment.modes button[aria-pressed="true"] { color: #fff; }
+.panell { display: none; }
+body[data-mode="escoltar"] #panell-escoltar,
+body[data-mode="crear"] #panell-crear,
+body[data-mode="jugar"] #panell-jugar { display: flex; flex-direction: column; gap: 10px; }
+body:not([data-mode="tocar"]) #vistes { display: none; }
+/* Escoltar: imatge més xicoteta, sense tecles */
+body[data-mode="escoltar"] .teclat { display: none; }
+body[data-mode="escoltar"] .pantalla { max-height: 24vh; max-width: calc(24vh * 16 / 9); }
+body[data-mode="escoltar"] #panell-escoltar { flex: 1; min-height: 320px; }
+/* Crear i Jugar: sense l'obra; tecles més baixes */
+body[data-mode="crear"] .pantalla { display: none; }
+body[data-mode="jugar"] .pantalla { max-height: 22vh; max-width: calc(22vh * 16 / 9); }
+body[data-mode="crear"] #play, body[data-mode="crear"] #progres, body[data-mode="crear"] #temps,
+body[data-mode="jugar"] #play, body[data-mode="jugar"] #progres, body[data-mode="jugar"] #temps { display: none; }
+body[data-mode="crear"] .transport, body[data-mode="jugar"] .transport { justify-content: flex-end; }
+body[data-mode="crear"] .teclat, body[data-mode="jugar"] .teclat { flex: none; min-height: 0; height: 30vh; }
+body[data-mode="crear"] .teclat.sillabes, body[data-mode="jugar"] .teclat.sillabes { grid-auto-rows: 1fr; grid-template-rows: repeat(4, 1fr); }
+/* Fora de Tocar la pàgina pot créixer i baixar (no s'ajusta a l'alçada de la finestra) */
+body:not([data-mode="tocar"]) { height: auto; }
+body:not([data-mode="tocar"]) main { flex: none; }
