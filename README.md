@@ -4,7 +4,7 @@ Sampler en el navegador con la voz de Carles Santos en *To-ca-ti-co-to-ca-tà* (
 
 Es la versión web del sampler que José Luis Miralles Bono hizo en Ableton Live en 2020 (con las imágenes de cada sílaba) y del piano web de [i Carles esdevingué piano](https://icarlesesdevinguepiano.jlmirall.es/?p=54).
 
-**Estado:** solo en local. No se publica (ni GitHub ni Pages) hasta que la Fundació Caixa Vinaròs diga qué se puede publicar de la voz de Santos.
+**Estado:** publicado el 09/12/2026, con el permiso de la Fundació Caixa Vinaròs: https://jlmirallesb.github.io/tocatico/ (código en https://github.com/JLMirallesB/tocatico). También funciona con doble clic en `index.html` desde una carpeta.
 
 ## Cómo se usa
 
@@ -31,7 +31,7 @@ Abre `index.html` con doble clic (no necesita servidor ni conexión). Funciona i
 - `css/estil.css` — estilos.
 - `dades/` — generado por `eines/construir.py`: `mapa.js` (zonas y teclas), `obra.js` (el clip MIDI en segundos) y `sons.js` (las 67 muestras en MP3 mono a 128 kbps, en base64, para que funcione con doble clic).
 - `imatges/` — las 28 imágenes a 1280×720.
-- `originals/` — copia (06/12/2026) de los originales de `~/Documents/_SETS/TOCATIO/`: el proyecto de Ableton (`tocatico sampler.als`), las 68 muestras AIFF (`mostres/`, de `S000_aiff_24bits/`) y las imágenes (`imatges/`, de `tocatimages/`).
+- `originals/` — **no está en el repositorio** (solo en local, ignorada por git): copia (06/12/2026) de los originales de `~/Documents/_SETS/TOCATIO/`: el proyecto de Ableton (`tocatico sampler.als`), las 68 muestras AIFF (`mostres/`, de `S000_aiff_24bits/`) y las imágenes (`imatges/`, de `tocatimages/`). No se publican las grabaciones en calidad original ni el proyecto de Ableton, que guarda rutas del ordenador.
 - `eines/construir.py` — regenera `dades/` e `imatges/` desde `originals/`: `~/.venvs/musica/bin/python -I eines/construir.py` (necesita ffmpeg y Pillow).
 
 Datos del proyecto de Ableton: 68 zonas, una desactivada (`S022_tac_11_mf`); 28 teclas (MIDI 48 y 59–84 y 96; las 47, 49, 50 y 95, 97, 98 transportan «xic» y «ta», solo desde MIDI); tempo 120; el clip dura 5:01 y tiene 968 notas, pero los primeros 46 s son una prueba de todas las teclas (para despertar los LED de TouchDesigner): `construir.py` la quita y la obra empieza en la primera frase de la partitura (to-ca-ti-co-to-ca). Qué imagen va con cada tecla sale del piano web de 2020; dos teclas cambian de imagen con la dinámica: «tac» (pp) / «tan» y «ta» (pp) / «tac».
@@ -48,4 +48,4 @@ Datos del proyecto de Ableton: 68 zonas, una desactivada (`S022_tac_11_mf`); 28 
 
 **Excepciones** (material de terceros, que conserva su propia licencia):
 
-- Las grabaciones de la voz de Carles Santos (créditos: Fundació Caixa Vinaròs) (`originals/mostres/`, `dades/sons.js`) y la obra *To-ca-ti-co-to-ca-tà* (1981), también en la reconstrucción MIDI (`dades/obra.js`), son de sus titulares: no están bajo CC BY-SA. Su uso público está pendiente de lo que diga la Fundació Caixa Vinaròs.
+- Las grabaciones de la voz de Carles Santos (créditos: Fundació Caixa Vinaròs) (`dades/sons.js`) y la obra *To-ca-ti-co-to-ca-tà* (1981), también en la reconstrucción MIDI (`dades/obra.js`), son de sus titulares: no están bajo CC BY-SA. Se publican con el permiso de la Fundació Caixa Vinaròs.
