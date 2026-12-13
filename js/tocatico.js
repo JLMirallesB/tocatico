@@ -204,12 +204,28 @@
     requestAnimationFrame(bucle);
   }
 
-  const imatge = $('imatge'), portada = $('portada');
+  // Totes les imatges es carreguen en obrir la pàgina, una damunt de l'altra; mostrar-ne una
+  // és només fer-la visible. Així la primera vegada que sona una síl·laba no cal esperar-la.
+  const portada = $('portada'), imatges = {};
+  let imatge = null, ultima = null;   // la que es veu i l'última demanada
+  for (const { img } of [...MAPA.tecles, ...MAPA.zones]) {
+    if (!img || imatges[img]) continue;
+    const el = imatges[img] = new Image();
+    el.alt = ''; el.decoding = 'sync'; el.src = 'imatges/' + img;
+    portada.before(el);
+  }
+  function posarImatge(el) {
+    if (imatge) imatge.classList.remove('visible');
+    imatge = el;
+    el.classList.add('visible');
+    portada.classList.add('amagada');
+  }
   function mostrar(r) {
-    if (r.img) {
-      imatge.src = 'imatges/' + r.img;
-      imatge.classList.add('visible');
-      portada.classList.add('amagada');
+    const im = imatges[r.img];
+    if (im) {
+      ultima = im;
+      if (im.complete) posarImatge(im);
+      else im.onload = () => { if (ultima === im) posarImatge(im); };   // mentrestant, es queda l'anterior
     }
     const el = document.querySelector(`[data-nota="${r.nota}"]`);
     if (el) {
